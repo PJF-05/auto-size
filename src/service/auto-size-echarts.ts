@@ -169,7 +169,7 @@ class AutoSizeEcharts {
         itemWidth: 25,
         itemHeight: 14,
         itemGap: 10,
-        padding: 5
+        padding: 5,
       },
       tooltip: {
         className: "auto-size-tooltip",
@@ -325,7 +325,7 @@ class AutoSizeEcharts {
       "nameRotate",
       "maxWidth",
       "length",
-      "distance"
+      "distance",
     ];
 
     // [10,20]情况
@@ -450,6 +450,9 @@ class AutoSizeEcharts {
       cloneDeep(this._fullBaseOption),
       targetOptions,
       (objValue, srcValue, key) => {
+        if (key === "data" && Array.isArray(srcValue)) {
+          return srcValue;
+        }
         if (key === "series") {
           const newSrcValue = srcValue.map((v) => ({
             ...v,
