@@ -51,6 +51,9 @@ class AutoSizeEcharts {
     "calendar",
   ];
 
+  // 性能优化：跳过数据体，防止遍历上万条数据
+  private _skipList = ["data", "dataset", "nodes", "links", "edges"];
+
   constructor(serviceOption: ServiceOption) {
     const { options, mode, chartInstance, dom } = serviceOption;
     this._options = options;
@@ -331,11 +334,8 @@ class AutoSizeEcharts {
     // [10,20]情况
     const changeArrayKeys = ["padding"];
 
-    // 性能优化：跳过数据体，防止遍历上万条数据
-    const skipList = ["data", "dataset", "nodes", "links", "edges"];
-
     for (let i in s) {
-      if (skipList.includes(i)) continue; // 跳过数据字段
+      if (this._skipList.includes(i)) continue; // 跳过数据字段
 
       if (changeArrayKeys.includes(i)) {
         if (Array.isArray(s[i])) {
@@ -450,7 +450,7 @@ class AutoSizeEcharts {
       cloneDeep(this._fullBaseOption),
       targetOptions,
       (objValue, srcValue, key) => {
-        if (key === "data" && Array.isArray(srcValue)) {
+        if (this._skipList.includes(key) && Array.isArray(srcValue)) {
           return srcValue;
         }
         if (key === "series") {
